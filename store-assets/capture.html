@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>Connect Marks Entry demo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f9;color:#17304a;font:15px "Segoe UI",Arial,sans-serif}
+nav{height:66px;background:#123c42;color:white;display:flex;align-items:center;gap:13px;padding:0 5%;font-size:19px;font-weight:600}
+nav img{width:36px;border-radius:9px}nav span{margin-left:auto;color:#d3f5ee;border:1px solid #577b7d;border-radius:18px;padding:5px 14px;font-size:13px;font-weight:500}
+app-final,app-toolbar{display:block}
+app-final{width:90%;margin:auto}
+app-toolbar{display:flex;align-items:center;justify-content:space-between;height:77px}
+h1{font-size:22px;letter-spacing:-.4px}app-toolbar span{font-size:15px;color:#536881}
+article{background:white;border:1px solid #dfe8ed;border-radius:16px;padding:0 22px 12px;max-height:272px;overflow:auto}
+article header{height:61px;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:600}
+header label{font-size:14px;font-weight:500}
+input,mat-select{font:inherit;background:white;color:#17304a;border:1px solid #cedbe4;border-radius:7px;padding:8px 12px;min-width:0}
+input:disabled{background:#edf1f4}input[readonly]{border:0;padding-left:0}
+header input{margin-left:8px;width:84px}input::placeholder{color:#8294a6}
+formly-group,aside{display:grid;align-items:center;gap:20px;grid-template-columns:2fr .7fr .8fr 1fr 1.65fr}
+formly-group{height:57px;border-bottom:1px solid #e6edf3}
+aside{font-size:13px;font-weight:600;color:#586f84;background:#f4f7fa;padding:9px 0}
+mat-select:after{content:"⌄";float:right;color:#536881}
+</style>
+<nav><img src="/extension/icon-48.png">Connect Marks Entry<span>Demo · Fictional student data</span></nav>
+<app-final><app-toolbar><h1>Final marks entry</h1><span>MAT216 &nbsp; / &nbsp; Section 09</span></app-toolbar>
+<article><header>Student roster<label>Total marks<input placeholder="Total marks" value="100"></label></header>
+<aside><span>Student</span><span>Program</span><span>Marks</span><span>Status</span><span>Remarks</span></aside>
+</article></app-final>
+<script>
+const roster=[
+ ['99000001','Asha Rahman','CSE',37,86.755],
+ ['99000002','Noah Lee','CS','Absent',''],
+ ['99000003','Mira Alam','EEE',34,79.5],
+ ['99000004','Ravi Sen','CSE',40,94],
+ ['99000005','Lina Noor','CS',31,73.25],
+ ['99000006','Theo Park','EEE',29,68],
+ ['99000007','Zara Kay','CSE',33,102],
+ ['99000008','Sam Reed','CS',null,null]
+];
+roster.forEach(([id,name,program],i)=>{
+ const row=document.createElement('formly-group');
+ row.innerHTML='<input readonly id="sample_studentName_'+i+'" value="'+id+' - '+name+'"><span>'+program+'</span><input placeholder="Marks" maxlength="5"><mat-select aria-controls="panel'+i+'">Present</mat-select><input placeholder="Remarks" id="demo_final-remarks_'+i+'">';
+ document.querySelector('article').append(row);
+ const select=row.querySelector('mat-select');
+ select.onclick=()=>{
+   const panel=document.createElement('div');
+   panel.id='panel'+i;
+   panel.innerHTML='<mat-option>Present</mat-option><mat-option>Absent</mat-option>';
+   panel.onclick=e=>{select.textContent=e.target.textContent;row.querySelector('[placeholder=Marks]').disabled=true;panel.remove()};
+   document.body.append(panel);
+ };
+});
+</script>
+<script src="/extension/exceljs.min.js"></script><script src="/extension/xlsx.full.min.js"></script>
+<script src="/extension/formats.js"></script><script src="/extension/mapping.js"></script><script src="/extension/connect.js"></script>
+<script>
+(async()=>{
+ const view=location.pathname.split('/').pop();
+ const root=document.querySelector('#connect-marks-import').shadowRoot;
+ const q=s=>root.querySelector(s);
+ const book=new ExcelJS.Workbook(), sheet=book.addWorksheet('Final Gradesheet');
+ sheet.addRow(['Student ID','Student Name','Program','Final exam','Total']);
+ for(const row of roster.slice(0,-1))sheet.addRow(row);
+ sheet.addRow(['99000009','Iris Ray','ECE',38,88]);
+ const transfer=new DataTransfer();
+ transfer.items.add(new File([await book.xlsx.writeBuffer()],'MAT216-09-grades.xlsx'));
+ q('#file').files=transfer.files;
+ await q('#file').onchange();
+ if(view==='02-preview') q('details').open=true;
+ if(view==='01-import'||view==='02-preview')return;
+ await q('button').onclick();
+ if(view==='03-marks')q('#close').click();
+ if(view==='04-summary')q('#groups details').open=true;
+ if(view==='05-review')root.querySelectorAll('#groups details')[2].open=true;
+ document.activeElement?.blur();
+ root.activeElement?.blur();
+})();
+</script></html>

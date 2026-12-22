@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><title>Connect Marks Entry | Local test</title>
+<style>body{background:#f4f6f9;font:15px Arial;color:#21354e;margin:4%}h1{font-size:19px}formly-group{display:flex;gap:12px;margin:12px 0}input{padding:9px}</style>
+<app-final><app-toolbar><h1>Local test · Section 09</h1></app-toolbar>
+<input placeholder="Total marks" value="">
+<formly-group><input readonly id="abc_studentName_1" value="12345678-Test"><input placeholder="Marks" maxlength="5"><mat-select>Present</mat-select></formly-group>
+<formly-group><input readonly id="xyz_studentName_1" value="1000000001-Test"><input placeholder="Marks" maxlength="5"><mat-select>Present</mat-select></formly-group>
+<formly-group><input readonly id="abs_studentName_1" value="87654321-Test"><input placeholder="Marks" maxlength="5"><mat-select aria-controls="attendance-panel">Present</mat-select><input id="demo_final-remarks_5" value="Existing"></formly-group>
+<formly-group><input readonly id="only_studentName_1" value="44444444-Casey"><input placeholder="Marks" maxlength="5"><mat-select>Present</mat-select></formly-group>
+<formly-group><input readonly id="over_studentName_1" value="55555555-Robin"><input placeholder="Marks" maxlength="5"><mat-select>Present</mat-select></formly-group>
+</app-final>
+<p id="test">Loading</p>
+<script src="/extension/exceljs.min.js"></script><script src="/extension/xlsx.full.min.js"></script><script src="/extension/formats.js"></script><script src="/extension/mapping.js"></script><script src="/extension/connect.js"></script>
+<script>
+(async()=>{
+const t=document.getElementById('test');
+try {
+const root=document.getElementById('connect-marks-import').shadowRoot;
+const status=document.querySelector('mat-select[aria-controls]');
+const absentField=status.previousElementSibling;
+let writes=0;
+absentField.addEventListener('input',()=>writes++);
+status.onclick=()=>{
+  const panel=document.createElement('div');
+  panel.id='attendance-panel';
+  panel.innerHTML='<mat-option>Present</mat-option><mat-option>Absent</mat-option><mat-option>On-Hold</mat-option>';
+  document.body.append(panel);
+  panel.onclick=e=>{
+    status.textContent=e.target.textContent;
+    panel.remove();
+    setTimeout(()=>absentField.disabled=status.textContent==='Absent',70);
+  };
+};
+const q=s=>root.querySelector(s);
+const w=new ExcelJS.Workbook(),s=w.addWorksheet('Test');
+s.getCell('C8').value='Student ID';s.getCell('H8').value='Total';
+s.getCell('C9').value=1000000001;s.getCell('H9').value=0;
+s.getCell('C10').value='12345678';s.getCell('H10').value={formula:'10+2.5',result:12.5};
+s.getCell('F8').value='FINAL';s.getCell('F9').value=0;
+s.getCell('C11').value='87654321';s.getCell('F11').value=' AbSenT ';s.getCell('H11').value=75;
+s.getCell('D8').value='Student Name';s.getCell('D12').value='Taylor';s.getCell('C12').value='33333333';
+s.getCell('C13').value='55555555';s.getCell('H13').value=105;
+const transfer=new DataTransfer();transfer.items.add(new File([await w.xlsx.writeBuffer()],'demo.xlsx'));
+q('#file').files=transfer.files;await q('#file').onchange();
+q('#marks').value='8';q('#marks').dispatchEvent(new Event('change'));
+if(q('button').disabled)throw Error(q('output').textContent);
+await q('button').onclick();
+if(document.querySelector('[placeholder="Total marks"]').value!=='100') throw Error('Total marks failed');
+if(q('#final').value!=='6'||!absentField.disabled||writes||!q('button').disabled||
+   status.nextElementSibling.value!=='Existing · Absent from final exam') throw Error('Absence failed');
+if(!q('dialog').open || !q('#groups').textContent.includes('Taylor') || !q('#groups').textContent.includes('Casey') || !q('#groups').textContent.includes('Above maximum') || q('.stats div:last-child strong').textContent!=='2') throw Error('Summary failed');
+t.textContent=[...document.querySelectorAll('[placeholder=Marks]')].map(e=>e.value).join(',')==='12.5,0,,,'?'Passed':'Failed';
+}catch(e){t.textContent=String(e)}
+})();
+</script>
+

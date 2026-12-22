@@ -1,0 +1,16 @@
+# Local packages and dependencies
+*.tgz
+*.zip
+node_modules/
+.env
+.env.*
+*.log
+# Keep gradebooks and roster exports local
+*.xlsx
+*.xls
+*.xlsm
+*.xlsb
+*.ods
+*.csv
+*.tsv
+*.txt

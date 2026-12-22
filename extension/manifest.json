@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Connect Marks Entry",
+  "version": "1.5.0",
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "description": "Import spreadsheet marks into BRACU Connect by student ID. Review before saving.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://connect.bracu.ac.bd/app/*"
+      ],
+      "js": [
+        "exceljs.min.js",
+        "xlsx.full.min.js",
+        "formats.js",
+        "mapping.js",
+        "connect.js"
+      ]
+    }
+  ]
+}
