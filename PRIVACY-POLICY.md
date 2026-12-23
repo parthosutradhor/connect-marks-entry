@@ -14,7 +14,7 @@ Selecting **Update Marks** places the requested changes into the Connect form, w
 
 ## Access and code
 
-The extension runs on `https://connect.bracu.ac.bd/app/*` to detect the final marks form as users navigate the portal. It does not request access to unrelated sites, browsing history or passwords. Scripts and spreadsheet libraries are bundled with the extension.
+The extension loads on `https://connect.bracu.ac.bd/*` so it can detect navigation from the portal home page to final marks entry without a page reload. The importer appears and reads roster fields only on final marks entry pages. It does not request access to unrelated sites, browsing history or passwords. Scripts and spreadsheet libraries are bundled with the extension.
 
 ## Contact and updates
 

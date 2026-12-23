@@ -382,27 +382,80 @@
       finally {busy=false;controls.forEach(c=>c.disabled=false);update.disabled=!previous || previous==="[]";}
     };
     preview();
-    return () => page.removeEventListener('change',refresh);
+    let waiting = false;
+    return {
+      setReady(ready) {
+        if (ready === !waiting || busy) return;
+        waiting = !ready;
+        file.disabled = waiting;
+        if (waiting) {
+          update.disabled = true;
+          say('Waiting for the student roster…');
+        } else preview();
+      },
+      cleanup() {
+        version++;
+        page.removeEventListener('change',refresh);
+      }
+    };
   }
 
-  let active;
+  const finalRoute = /^\/app\/exam-controller\/mark-entry\/final\/[^/]+\/[^/]+\/?$/;
+  let active, retry;
+  const observer = new MutationObserver(sync);
+  function unmount() {
+    if (!active) return;
+    active.cleanup();
+    active.host.remove();
+    active = null;
+  }
   function sync() {
+    clearTimeout(retry);
+    if (!finalRoute.test(location.pathname)) {
+      unmount();
+      return;
+    }
     const page = document.querySelector('app-final');
     const toolbar = page?.querySelector('app-toolbar');
     const title = toolbar?.querySelector('h1')?.textContent.trim();
     const key = location.pathname + title;
-    if (active && (active.key !== key || !active.host.isConnected || active.page !== page)) {
-      active.cleanup(); active.host.remove(); active = null;
+    if (active && (active.key !== key || !active.host.isConnected || active.page !== page || active.toolbar !== toolbar)) {
+      unmount();
     }
-    if (active || document.getElementById('connect-marks-import') || !title || !location.pathname.startsWith('/app/exam-controller/mark-entry/final/') ||
-        !page.querySelector('input[id*="_studentName_"]')) return;
-    const host = document.createElement('div');
-    host.id = 'connect-marks-import';
-    toolbar.after(host);
-    active = {page,host,key,cleanup:mount(host,page)};
+    if (!title) return;
+    if (!active) {
+      if (document.getElementById('connect-marks-import')) return;
+      const host = document.createElement('div');
+      host.id = 'connect-marks-import';
+      toolbar.after(host);
+      active = {page,toolbar,host,key,...mount(host,page)};
+    }
+    // Angular can assign input.value after inserting the element without a DOM mutation.
+    const student = page.querySelector('input[id*="_studentName_"]');
+    const ready = !!student?.value.trim();
+    active.setReady(ready);
+    if (student && !ready) retry = setTimeout(sync, 300);
   }
-  new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,characterData:true});
-  sync();
+  let lastPath;
+  function routeChanged() {
+    lastPath = location.pathname;
+    observer.disconnect();
+    if (finalRoute.test(location.pathname)) {
+      observer.observe(document.documentElement, {
+        subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['id']
+      });
+    }
+    sync();
+  }
+  // Connect switches views within a single document, including from the portal root.
+  window.navigation?.addEventListener('currententrychange', routeChanged);
+  window.addEventListener('popstate', routeChanged);
+  window.addEventListener('pageshow', routeChanged);
+  // Catch history updates that do not reach the content script's Navigation listener.
+  setInterval(() => {
+    if (lastPath !== location.pathname) routeChanged();
+  }, 750);
+  routeChanged();
 })();
 
 
