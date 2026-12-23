@@ -8,7 +8,7 @@ A Chrome extension for faculty entering final marks in BRAC University Connect. 
 
 1. Clone this repository or extract the source archive.
 2. Open `chrome://extensions`, enable Developer mode and choose **Load unpacked**.
-3. Select the **extension** directory and refresh the Connect final marks page.
+3. Select the **extension** directory. For an existing unpacked installation, click **Reload** on the extension after source changes. Allow site access on Connect and open a marks form from the course list.
 
 ## Import a section
 
@@ -28,6 +28,7 @@ Supported formats include XLSX, XLS, XLSM, XLSB, ODS, CSV, TSV and delimited TXT
 - [Store listing](STORE-LISTING.md) and [publishing checklist](STORE-SUBMISSION-CHECKLIST.md)
 - [Store screenshots](store-assets/screenshots) from the local demo with fictional records
 - `test.cjs` covers import and matching behavior. Run it with Node.js from the project root.
+- Run `node navigation.test.cjs` to check first entry, worker recovery and switching between forms. Chrome 106 or later is required for document-specific recovery.
 - `extension/` includes ExcelJS and SheetJS with their license files. To package the extension, zip the contents of this folder with manifest.json at the archive root. Exclude the two large design originals icon-master.png and icon-source.png.
 
 Keep real gradebooks, student records and account credentials out of version control.

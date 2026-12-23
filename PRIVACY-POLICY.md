@@ -14,6 +14,8 @@ Selecting **Update Marks** or **Update Grades** places the requested changes int
 
 ## Access and code
 
+The extension uses Chrome’s scripting permission and site access limited to Connect to start the importer in already-open marks forms. It checks Connect tab URLs locally when the extension starts, updates or detects navigation. It does not store those URLs.
+
 The extension loads on `https://connect.bracu.ac.bd/*` so it can detect navigation from the portal home page to marks entry without a page reload. The importer appears and reads roster fields only on final and non-numeric marks entry pages. It does not request access to unrelated sites, browsing history or passwords. Scripts and spreadsheet libraries are bundled with the extension.
 
 ## Contact and updates

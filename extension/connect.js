@@ -1,4 +1,5 @@
 (() => {
+  if (globalThis.connectMarksSync) return globalThis.connectMarksSync();
   const {scan, plan} = MarksMapping;
   const find = (root, selector) => root.querySelector(selector);
   const all = (root, selector) => [...root.querySelectorAll(selector)];
@@ -431,12 +432,14 @@
   }
   function sync() {
     clearTimeout(retry);
+    if (extensionId && !globalThis.chrome?.runtime?.id) return;
     if (!entryRoute.test(location.pathname)) {
       unmount();
       return;
     }
     const grades = location.pathname.includes('/mark-entry/non-numeric/');
-    const page = document.querySelector(grades ? 'app-non-numeric' : 'app-final');
+    const pages = all(document, grades ? 'app-non-numeric' : 'app-final');
+    const page = pages.find(el => el.querySelector('app-toolbar h1')?.getClientRects().length) || pages.at(-1);
     const toolbar = page?.querySelector('app-toolbar');
     const title = toolbar?.querySelector('h1')?.textContent.trim();
     const key = location.pathname + title;
@@ -445,11 +448,16 @@
     }
     if (!title) return;
     if (!active) {
-      if (document.getElementById('connect-marks-import')) return;
+      // A previous extension version can leave its DOM behind after an update.
+      const stale = document.getElementById('connect-marks-import');
+      if (stale?.dataset.owner && stale.dataset.owner !== extensionId) return;
+      stale?.remove();
       const host = document.createElement('div');
       host.id = 'connect-marks-import';
+      if (extensionId) host.dataset.owner = extensionId;
+      const controller = mount(host,page,grades);
       toolbar.after(host);
-      active = {page,toolbar,host,key,...mount(host,page,grades)};
+      active = {page,toolbar,host,key,...controller};
     }
     // Angular can assign input.value after inserting the element without a DOM mutation.
     const student = page.querySelector('input[id*="_studentName_"]');
@@ -457,6 +465,7 @@
     active.setReady(ready);
     if (student && !ready) retry = setTimeout(sync, 300);
   }
+  const extensionId = globalThis.chrome?.runtime?.id;
   let lastPath;
   function routeChanged() {
     lastPath = location.pathname;
@@ -473,9 +482,21 @@
   window.addEventListener('popstate', routeChanged);
   window.addEventListener('pageshow', routeChanged);
   // Catch history updates that do not reach the content script's Navigation listener.
-  setInterval(() => {
+  const timer = setInterval(() => {
+    if (extensionId && !globalThis.chrome?.runtime?.id) {
+      clearInterval(timer);
+      clearTimeout(retry);
+      observer.disconnect();
+      window.navigation?.removeEventListener('currententrychange', routeChanged);
+      window.removeEventListener('popstate', routeChanged);
+      window.removeEventListener('pageshow', routeChanged);
+      unmount();
+      return;
+    }
     if (lastPath !== location.pathname) routeChanged();
+    else if (entryRoute.test(lastPath) && !active?.host.isConnected) sync();
   }, 750);
+  globalThis.connectMarksSync = routeChanged;
   routeChanged();
 })();
 

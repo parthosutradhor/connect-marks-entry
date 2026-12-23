@@ -20,6 +20,8 @@ Partho Sutra Dhor developed this Chrome Manifest V3 extension for BRAC Universit
 
 ## Testing and distribution
 
+Version 2.0.1 adds extension/background.js to recover missing scripts in open Connect forms on install, startup and tab navigation. It uses scripting with Connect-only host access and document targeting (Chrome 106+). Run node navigation.test.cjs for simulated worker recovery. Local Chrome navigation from a dummy list to final, non-numeric and final passed without reloading. Live installation and worker recovery still need confirmation in Chrome. The older v2 backup predates this change.
+
 Run node test.cjs and node --check extension/connect.js from the project root. Use fictional IDs for UI checks. Test first navigation, switching courses, manual overrides, duplicates, existing marks, absence precedence and the summary. The previous session tested both modes on dummy forms. Live submission was never part of testing.
 
 Load the extension directory in Chrome with Developer mode and Load unpacked. After edits reload the extension and refresh any already open Connect tab. For a store build zip only the contents of extension with manifest.json at the root. Follow README.md and STORE-SUBMISSION-CHECKLIST.md. Keep PRIVACY-POLICY.md and STORE-LISTING.md aligned with behavior. Store screenshots and their generator are under store-assets.

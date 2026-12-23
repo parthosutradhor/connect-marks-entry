@@ -11,6 +11,8 @@
 
 ## Privacy practices
 
+- Explain the scripting permission and Connect site access. The service worker checks for the importer on Connect marks forms and loads bundled scripts if a tab missed initialization during installation, updates or in-app navigation.
+
 - Describe the extension's single purpose as locally matching marks to students in BRACU Connect.
 - Disclose handling of student IDs, marks, statuses, and remarks.
 - Declare educational records as handled data, based on actual dashboard options.
