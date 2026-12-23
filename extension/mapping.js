@@ -46,14 +46,15 @@ const MarksMapping = (() => {
     const matching = pattern => cols.filter(c=>c!==id && headers.some(r=>pattern.test(label(r.data.get(c)))));
     const total = matching(/^(?:(?:grand|overall|exam|final|course) )?total(?: marks?| score| points?)?(?: out of)?$/)[0]
       || matching(/^(?:marks? obtained|obtained marks?|overall score|marks?|score|points)$/)[0];
+    const grade = matching(/^grades?$/)[0] || matching(/\bgrades?\b/)[0];
     const statuses = matching(/^(?:(?:final )?exam(?:ination)? |final |attendance )?status$|^(?:final )?exam attendance$/);
     const finals = matching(/^final(?: exam(?:ination)?)?(?: marks?| score)?$/);
     const candidates = statuses.length ? statuses : finals;
     const final = candidates.length===1 ? candidates[0] : undefined;
-    return {rows,cols,id,start,total,final,score:best?.hits || 0};
+    return {rows,cols,id,start,total,grade,final,score:best?.hits || 0};
   }
 
-  function pickSheet(sheets, roster) {
+  function pickSheet(sheets, roster, grades = false) {
     const keywords = ['gradesheet','grade','final'];
     let winner=0, top=-1, bestRank=keywords.length;
     sheets.forEach((sheet,i)=>{
@@ -62,7 +63,7 @@ const MarksMapping = (() => {
       const rank = match < 0 ? keywords.length : match;
       if (rank > bestRank) return;
       const d=scan(sheet,roster);
-      const score=d.score*10 + (d.id ? 2 : 0) + (d.total ? 1 : 0) + (d.final ? 1 : 0);
+      const score=d.score*10 + (d.id ? 2 : 0) + ((grades ? d.grade : d.total) ? 1 : 0) + (d.final ? 1 : 0);
       if (rank < bestRank || score>top) { winner=i; top=score; bestRank=rank; }
     });
     return winner;
@@ -73,7 +74,8 @@ const MarksMapping = (() => {
   const marks = new Intl.NumberFormat('en-US', {
     useGrouping: false, maximumFractionDigits: 2, roundingMode: 'halfExpand'
   });
-  function plan(rows, students, idCol, markCol, start, max, overwrite, finalCol) {
+  function plan(rows, students, idCol, markCol, start, max, overwrite, finalCol, grades = false) {
+    const absenceStatus = grades ? 'Pending' : 'Absent';
     const source = new Map(), seen = new Set(), doubles = new Set();
     for (const {n,data,issues} of rows) {
       const id = data.get(idCol);
@@ -93,7 +95,8 @@ const MarksMapping = (() => {
       const numeric = /^(?:\d+\.?\d*|\.\d+)$/.test(raw);
       const rounded = !absent && numeric && Number(raw) <= max ? marks.format(raw) : raw;
       // Connect allows five characters. Use one decimal for a full 100.
-      const score = rounded === '100' && !absent && Number(raw) <= max
+      const grade = /^(p|pass)$/i.test(raw) ? 'P' : /^(f|fail)$/i.test(raw) ? 'F' : '';
+      const score = grades ? (absent ? '' : grade || raw) : rounded === '100' && !absent && Number(raw) <= max
         ? (limit > 0 && limit < 5 ? '100' : '100.0') : rounded;
       const existing = student.comment || '';
       const comment = existing.toLowerCase().includes(note.toLowerCase()) ? existing :
@@ -105,14 +108,19 @@ const MarksMapping = (() => {
       else if (blocked) reason = blocked;
       else if (finalIssue) reason = 'Final exam: ' + finalIssue;
       else if (absent) {
-        if (student.status === 'Absent' && comment === existing) reason = 'Already absent';
-        else if (student.locked && student.status !== 'Absent') reason = 'Locked';
+        if (student.status === absenceStatus && comment === existing) reason = grades ? 'Unchanged' : 'Already absent';
+        else if (student.locked && student.status !== absenceStatus) reason = 'Locked';
         else if (!student.canComment || (student.commentLimit > 0 && comment.length > student.commentLimit)) reason = 'Check remarks';
-        else if (old && student.status !== 'Absent' && !overwrite) reason = 'Already filled';
+        else if (old && student.status !== absenceStatus && !overwrite) reason = 'Already filled';
       }
-      else if (student.status === 'Absent' || student.locked) reason = 'Absent or locked';
+      else if (student.status === absenceStatus || student.locked) reason = grades ? 'Pending or locked' : 'Absent or locked';
       else if (scoreIssue) reason = scoreIssue;
       else if (!score) reason = 'Blank or uncached';
+      else if (grades) {
+        if (!grade) reason = 'Expected Pass, Fail, P or F';
+        else if (old === grade) reason = 'Unchanged';
+        else if (old && !overwrite) reason = 'Already filled';
+      }
       else if (!numeric) reason = 'Invalid mark';
       else if (Number(raw) > max || Number(score) > max) reason = 'Above maximum';
       else if (limit > 0 && score.length > limit) reason = 'Too many digits';

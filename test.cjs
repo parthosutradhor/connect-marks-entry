@@ -25,6 +25,34 @@ for(const [raw,expected] of [['1.005','1.01'],['85.7566666667','85.76'],['85.754
 assert.equal(rounded('100.001').reason,'Above maximum');
 assert.equal(rounded('85.755','85.76').reason,'Unchanged');
 console.log('Mapping and rounding tests passed');
+{
+ const sheet = new Excel.Workbook().addWorksheet('Gradesheet');
+ const values = ['Pass','FAIL','p','F',' PASS ','Fail','Fail','A','99','P','P','P'];
+ const roster = values.map((v,i)=>({id:String(1000000000+i),status:'Present',canComment:true}));
+ sheet.addRow(['Report']);
+ sheet.addRow(['Student ID','Total','Final marks','Grades']);
+ values.forEach((v,i)=>sheet.addRow([roster[i].id,90,[6,10].includes(i)?'aBsEnT':25,v]));
+ roster[6].comment='Existing';
+ roster[9].old='F';
+ roster[10].status=roster[11].status='Pending';
+ roster[10].comment='Absent from final exam';
+ const ids = new Set(roster.map(r=>r.id));
+ for (const label of ['Grades','GRADE','Final Grade']) {
+   sheet.getCell('D2').value=label;
+   const d=scan(sheet,ids);
+   assert.deepEqual([d.id,d.total,d.final,d.grade,d.start],[1,2,3,4,3]);
+   const run=overwrite=>plan(d.rows,roster,d.id,d.grade,d.start,100,overwrite,d.final,true);
+   const result=run(false);
+   assert.deepEqual(result.slice(0,6).map(x=>x.reason||x.score),['P','F','P','F','P','F']);
+   assert.deepEqual([result[6].reason,result[6].score,result[6].nextComment],['','','Existing · Absent from final exam']);
+   assert.ok(result[7].reason && result[8].reason);
+   assert.equal(result[9].reason,'Already filled');
+   assert.equal(run(true)[9].reason,'');
+   assert.equal(result[10].reason,'Unchanged');
+   assert.ok(result[11].reason);
+ }
+ console.log('Grade and pending tests passed');
+}
 if(process.argv[2]) wb.xlsx.load(require('fs').readFileSync(process.argv[2])).then(book=>{
  const sheet=book.worksheets[0];
  const roster=[...new Set(sheet.getColumn(2).values.slice(11))].reverse().map(id=>({id,limit:5}));

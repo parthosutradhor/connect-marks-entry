@@ -12,6 +12,10 @@ A Chrome extension for faculty entering final marks in BRAC University Connect. 
 
 ## Import a section
 
+On **Non-Numeric Mark Entry**, check the auto-selected **Grade** or **Grades** column. **Update Grades** converts Pass/P to P and Fail/F to F regardless of capitalization. An explicit Absent in the selected final exam column takes priority. It sets Pending and appends “Absent from final exam” without entering a grade. Review the preview and save manually in Connect.
+
+### Numeric final marks
+
 Choose a spreadsheet and verify the worksheet, first student row, ID, final exam or status, and total marks columns. The importer prefers worksheet names containing Gradesheet, Grade, then Final. When multiple totals exist, it selects the first. Check the selected column before proceeding.
 
 Expand **Preview matches** and review the values. **Update Marks** sets Total marks to 100 and fills eligible rows. It rounds numeric marks to two decimal places. An explicit Absent flag updates status and remarks. Existing marks are protected unless you select **Replace existing marks**. Review unmatched students and flagged rows in the summary, then save manually in Connect.

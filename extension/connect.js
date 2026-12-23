@@ -2,18 +2,22 @@
   const {scan, plan} = MarksMapping;
   const find = (root, selector) => root.querySelector(selector);
   const all = (root, selector) => [...root.querySelectorAll(selector)];
-  function roster(page) {
+  const gradeSelector = 'mat-select[id*="non-numeric-grade"]';
+  const statusSelector = 'mat-select[id*="non-numeric-status"]';
+  const currentValue = (field, grades) => (grades ? field?.textContent : field?.value)?.trim() || '';
+  function roster(page, grades) {
+    const absenceStatus = grades ? 'Pending' : 'Absent';
     return all(page, 'input[id*="_studentName_"]').map(student => {
       const row = student.closest('formly-group');
-      const field = row?.querySelector('input[placeholder="Marks"]');
-      const select = row?.querySelector('mat-select');
+      const field = row?.querySelector(grades ? gradeSelector : 'input[placeholder="Marks"]');
+      const select = row?.querySelector(grades ? statusSelector : 'mat-select');
       const status = select?.textContent.trim();
-      const remark = row?.querySelector('input[id*="final-remarks"]');
-      const locked = !field || field.disabled || field.readOnly;
+      const remark = row?.querySelector(grades ? 'input[id*="non-numeric-remarks"]' : 'input[id*="final-remarks"]');
+      const locked = !field || field.getAttribute('aria-disabled') === 'true' || field.disabled || field.readOnly;
       const id = student.value.match(/^\s*(\d+)\s*(?:-|$)/)?.[1] || '';
       let blocked = '';
-      if (!field || (status !== 'Absent' && select?.getAttribute('aria-disabled') === 'true')) blocked = 'Locked';
-      else if (status !== 'Present' && status !== 'Absent') blocked = status || 'Check status';
+      if (!field || (status !== absenceStatus && select?.getAttribute('aria-disabled') === 'true')) blocked = 'Locked';
+      else if (status !== 'Present' && status !== absenceStatus) blocked = status || 'Check status';
       else {
         for (let el = student; el && el !== page; el = el.parentElement) {
           const style = getComputedStyle(el);
@@ -25,11 +29,14 @@
         }
       }
       return {id, name:student.value.replace(/^\s*\d+\s*-\s*/, ""), field, row, select, status, locked, comment:remark?.value.trim() || '',
-        canComment:!!remark && !remark.disabled && !remark.readOnly, commentLimit:remark?.maxLength, old:field?.value.trim() || '', limit:field?.maxLength, blocked};
+        canComment:!!remark && !remark.disabled && !remark.readOnly, commentLimit:remark?.maxLength, old:currentValue(field, grades), limit:field?.maxLength, blocked};
     });
   }
 
-  function mount(host, page) {
+  function mount(host, page, grades) {
+    const absenceStatus = grades ? 'Pending' : 'Absent';
+    const unit = grades ? 'grade' : 'mark';
+    const action = grades ? 'Update Grades' : 'Update Marks';
     const root = host.attachShadow({mode:'open'});
     root.innerHTML = `
     <style>
@@ -104,9 +111,9 @@
       @media(max-width:850px){.box{grid-column:span 3}section{padding:15px}.grid{gap:18px 12px}}
       @media(max-width:580px){.box{grid-column:span 6}}
     </style>
-    <section aria-label="Excel marks import">
+    <section aria-label="Spreadsheet ${unit}s import">
       <header><div class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M10 9v12"/></svg></div>
-      <h2>Import marks</h2><div class="credit">Developed by <strong>Partho Sutra Dhor</strong></div></header>
+      <h2>Import ${unit}s</h2><div class="credit">Developed by <strong>Partho Sutra Dhor</strong></div></header>
       <div class="grid">
         <label class="box pick"><span>Spreadsheet *</span>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V3m-6 6 6-6 6 6M3 15v5h18v-5"/></svg>
@@ -116,14 +123,14 @@
         <label class="box"><span>First student row *</span><input type="number" min="1" max="1048576" step="1" id="start" placeholder="Auto-detect" disabled></label>
         <label class="box drop"><span>ID column *</span><select id="id" disabled><option>Select column</option></select></label>
         <label class="box drop"><span>Final exam / status</span><select id="final" disabled><option>Select column</option></select></label>
-        <label class="box drop"><span>Total marks column *</span><select id="marks" disabled><option>Select column</option></select></label>
+        <label class="box drop"><span>${grades ? 'Grade' : 'Total marks'} column *</span><select id="marks" disabled><option>Select column</option></select></label>
       </div>
-      <div class="actions"><label><input type="checkbox" id="replace"> Replace existing marks</label>
-        <button type="button" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg>Update Marks</button>
+      <div class="actions"><label><input type="checkbox" id="replace"> Replace existing ${unit}s</label>
+        <button type="button" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg>${action}</button>
         <button type="button" class="secondary" id="report" hidden>View summary</button>
       </div>
       <output aria-live="polite"></output>
-      <details hidden><summary>Preview matches</summary><div class="scroll"><table><thead><tr><th>Excel row</th><th>Student ID</th><th>Current</th><th>Final exam</th><th>Total</th><th>Action</th></tr></thead><tbody></tbody></table></div></details>
+      <details hidden><summary>Preview matches</summary><div class="scroll"><table><thead><tr><th>Excel row</th><th>Student ID</th><th>Current</th><th>Final exam</th><th>${grades ? 'Grade' : 'Total'}</th><th>Action</th></tr></thead><tbody></tbody></table></div></details>
       <dialog aria-labelledby="reportTitle">
         <header><div><h2 id="reportTitle">Update summary</h2><small></small></div></header>
         <div class="stats"></div><div id="groups"></div>
@@ -153,7 +160,7 @@
     }
     const sheetObject = () => book.worksheets[+sheet.value];
     function choose() {
-      data = scan(sheetObject(),new Set(roster(page).map(s=>s.id).filter(Boolean)));
+      data = scan(sheetObject(),new Set(roster(page, grades).map(s=>s.id).filter(Boolean)));
       ids.disabled = marks.disabled = finalExam.disabled = start.disabled = false;
       start.value = data.start;
       ids.value = marks.value = finalExam.value = '';
@@ -161,7 +168,7 @@
       columns();
       ids.value = data.id || '';
       finalExam.value = data.final || '';
-      marks.value = data.total || '';
+      marks.value = (grades ? data.grade : data.total) || '';
       preview();
     }
     file.onchange = async () => {
@@ -183,7 +190,7 @@
         if (!loaded.worksheets.length) throw Error();
         book = loaded;
         sheet.replaceChildren(...book.worksheets.map((s,i)=>new Option(s.name,i)));
-        sheet.selectedIndex = MarksMapping.pickSheet(book.worksheets,new Set(roster(page).map(s=>s.id).filter(Boolean)));
+        sheet.selectedIndex = MarksMapping.pickSheet(book.worksheets,new Set(roster(page, grades).map(s=>s.id).filter(Boolean)), grades);
         sheet.disabled = false;
         choose();
       } catch {
@@ -200,23 +207,25 @@
       $('#report').hidden = true;
       if (!data) return say('Choose a spreadsheet to match student IDs.');
       if (!start.value || !start.validity.valid) return say('Enter a valid first student row.');
-      if (!ids.value || !marks.value || ids.value === marks.value || ids.value === finalExam.value) return say('Choose different ID and marks columns. Check the sheet and first student row.');
-      const raw = total()?.value.trim() || '';
+      if (!ids.value || !marks.value || ids.value === marks.value || ids.value === finalExam.value || (grades && marks.value === finalExam.value)) return say('Choose separate columns for ID, '+unit+' and optional final exam.');
+      const raw = grades ? '' : total()?.value.trim() || '';
       const max = 100;
-      const students = roster(page);
-      const results = plan(data.rows,students,+ids.value,+marks.value,+start.value,max,replace.checked,+finalExam.value);
+      const students = roster(page, grades);
+      const results = plan(data.rows,students,+ids.value,+marks.value,+start.value,max,replace.checked,+finalExam.value,grades);
       snapshot = results;
       const ready = results.filter(x=>!x.reason);
       for (const item of results) {
         const tr = $('tbody').insertRow();
         if (!item.reason) tr.className='ready';
-        for (const v of [item.n,item.id,item.old,item.final,item.score,item.reason || (item.absent?'Absent · Absent from final exam':item.old?'Replace':'Fill')])
+        for (const v of [item.n,item.id,item.old,item.final,item.score,item.reason || (item.absent?absenceStatus+' · Absent from final exam':item.old?'Replace':'Fill')])
           tr.insertCell().textContent = String(v || '—').slice(0,100);
       }
       $('details').hidden = false;
       $('summary').textContent = 'Preview matches · ' + ready.length + ' ready (' + ready.filter(x=>x.absent).length + ' absent) · ' + (results.length-ready.length) + ' skipped';
-      say((Number(raw) === max ? '' : 'Total marks will be set to 100. ') + (finalExam.value ? '' : 'Absence check off. ') + 'Review before saving in Connect.');
-      const changeTotal = Number(raw) !== max && results.some(r=>r.id && r.n && r.row);
+      const hint = grades ? (finalExam.value ? 'Final exam absences become Pending. ' : '') :
+        Number(raw) === max ? '' : 'Total marks will be set to 100. ';
+      say(hint + (finalExam.value ? '' : 'Absence check off. ') + 'Review before saving in Connect.');
+      const changeTotal = !grades && Number(raw) !== max && results.some(r=>r.id && r.n && r.row);
       update.disabled = busy || (!ready.length && !changeTotal);
       if (!ready.length && results.length) {
         $('#report').hidden = false;
@@ -243,24 +252,29 @@
       }
       throw Error('Connect did not confirm the change');
     }
-    const remarkFor = row => row.querySelector('input[id*="final-remarks"]');
+    const statusFor = row => row.querySelector(grades ? statusSelector : 'mat-select')?.textContent.trim();
+    const remarkFor = row => row.querySelector(grades ? 'input[id*="non-numeric-remarks"]' : 'input[id*="final-remarks"]');
     const sameStudent = item => host.isConnected && item.row.isConnected &&
       item.row.querySelector('input[id*="_studentName_"]')?.value.trim().split(/\s*-/)[0] === item.id;
+    async function chooseOption(item, select, value) {
+      select.click();
+      const option = await waitFor(()=>{
+        const panel = document.getElementById(select.getAttribute('aria-controls'));
+        return panel && all(panel,'mat-option').find(o=>o.textContent.trim() === value &&
+          o.getAttribute('aria-disabled') !== 'true');
+      });
+      if (!sameStudent(item) || !select.isConnected || statusFor(item.row) !== item.status ||
+          currentValue(item.field, grades) !== item.old) throw Error('Roster changed');
+      option.click();
+      await waitFor(()=>select.textContent.trim() === value);
+    }
+    const absenceConfirmed = row => statusFor(row) === absenceStatus &&
+      (grades || row.querySelector('input[placeholder="Marks"]')?.disabled);
     async function setAbsent(item) {
       const {row, select, nextComment} = item;
       if (remarkFor(row)?.value.trim() !== item.comment) throw Error('Remarks changed');
-      if (item.status !== 'Absent') {
-        select.click();
-        const option = await waitFor(()=>{
-          const panel = document.getElementById(select.getAttribute('aria-controls'));
-          return panel && all(panel,'mat-option').find(o=>o.textContent.trim() === 'Absent' &&
-            o.getAttribute('aria-disabled') !== 'true');
-        });
-        if (!sameStudent(item)) throw Error('Roster changed');
-        option.click();
-      }
-      await waitFor(()=>row.querySelector('mat-select')?.textContent.trim() === 'Absent' &&
-        row.querySelector('input[placeholder="Marks"]')?.disabled);
+      if (item.status !== absenceStatus) await chooseOption(item, select, absenceStatus);
+      await waitFor(()=>absenceConfirmed(row));
       const remark = remarkFor(row);
       if (!sameStudent(item) || !remark || remark.disabled || remark.readOnly ||
           (remark.value.trim() && remark.value.trim() !== item.comment && remark.value.trim() !== nextComment))
@@ -270,9 +284,10 @@
     }
     function verifiedRow(item) {
       if (!sameStudent(item)) return false;
-      if (item.absent) return item.row.querySelector('mat-select')?.textContent.trim() === 'Absent' &&
-        item.row.querySelector('input[placeholder="Marks"]')?.disabled &&
+      if (item.absent) return absenceConfirmed(item.row) &&
         remarkFor(item.row)?.value.trim() === item.nextComment;
+      if (grades) return statusFor(item.row) === 'Present' &&
+        currentValue(item.row.querySelector(gradeSelector), true) === item.score;
       return item.field.isConnected && item.field.value && Number(item.field.value)===Number(item.score) &&
         item.field.getAttribute('aria-invalid')!=='true';
     }
@@ -302,7 +317,7 @@
         parent.append(el);
         return el;
       }
-      for (const [label,count] of [['Marks entered',checked.length-absences],['Marked absent',absences],['Unmatched',excel.length+connect.length]]) {
+      for (const [label,count] of [[grades ? 'Grades entered' : 'Marks entered',checked.length-absences],[grades ? 'Marked pending' : 'Marked absent',absences],['Unmatched',excel.length+connect.length]]) {
         const tile = add($('.stats'),'div','');
         add(tile,'strong',count);
         tile.append(label);
@@ -333,7 +348,7 @@
       if (busy) return;
       const before = previous, ready = preview();
       if (!ready || update.disabled) return;
-      if (before !== previous) return say('The form changed. Review the refreshed preview and click Update Marks again.');
+      if (before !== previous) return say('The form changed. Review the refreshed preview and click '+action+' again.');
       busy = true;
       update.disabled = true;
       const controls = all(root,'input,select');
@@ -341,8 +356,8 @@
       const original = snapshot;
       let count=0;
       try {
-        const maximum = total();
-        if (Number(maximum?.value) !== 100) {
+        const maximum = grades ? null : total();
+        if (!grades && Number(maximum?.value) !== 100) {
           if (maximum && !maximum.disabled && !maximum.readOnly) {
             write(maximum,'100');
             await pause(100);
@@ -355,7 +370,7 @@
         }
         for (const item of ready) {
           const {field,score,old,select,status} = item;
-          if (!sameStudent(item) || !field.isConnected || field.value.trim() !== old ||
+          if (!sameStudent(item) || !field.isConnected || currentValue(field, grades) !== old ||
               select.textContent.trim() !== status) break;
           if (item.absent) {
             await setAbsent(item);
@@ -363,6 +378,11 @@
             continue;
           }
           if (field.disabled || field.readOnly) break;
+          if (grades) {
+            await chooseOption(item,field,score);
+            count++;
+            continue;
+          }
           write(field,score);
           if (!field.value || Number(field.value)!==Number(score)) { write(field,old); break; }
           count++;
@@ -371,13 +391,13 @@
         const checked = ready.slice(0,count).filter(verifiedRow);
         const absentCount = checked.filter(r=>r.absent).length;
         preview();
-        say((checked.length-absentCount)+(checked.length-absentCount===1?' mark and ':' marks and ')+absentCount+(absentCount===1?' absence':' absences')+' verified. '+
+        say((checked.length-absentCount)+' '+unit+(checked.length-absentCount===1?' and ':'s and ')+absentCount+(absentCount===1?' absence':' absences')+' verified. '+
           (checked.length!==ready.length?'Check rejected or unfilled rows. ':'')+'Save manually in Connect.');
         report(original,checked,checked.length !== ready.length);
       } catch {
         preview();
         if (host.isConnected) report(original,ready.slice(0,count).filter(verifiedRow),true);
-        say('Stopped at ID '+ready[count]?.id+'. Check status, remarks and marks before retrying. Nothing was submitted.');
+        say('Stopped at ID '+ready[count]?.id+'. Check status, remarks and '+unit+'s before retrying. Nothing was submitted.');
       }
       finally {busy=false;controls.forEach(c=>c.disabled=false);update.disabled=!previous || previous==="[]";}
     };
@@ -400,7 +420,7 @@
     };
   }
 
-  const finalRoute = /^\/app\/exam-controller\/mark-entry\/final\/[^/]+\/[^/]+\/?$/;
+  const entryRoute = /^\/app\/exam-controller\/mark-entry\/(?:final|non-numeric)\/[^/]+\/[^/]+\/?$/;
   let active, retry;
   const observer = new MutationObserver(sync);
   function unmount() {
@@ -411,11 +431,12 @@
   }
   function sync() {
     clearTimeout(retry);
-    if (!finalRoute.test(location.pathname)) {
+    if (!entryRoute.test(location.pathname)) {
       unmount();
       return;
     }
-    const page = document.querySelector('app-final');
+    const grades = location.pathname.includes('/mark-entry/non-numeric/');
+    const page = document.querySelector(grades ? 'app-non-numeric' : 'app-final');
     const toolbar = page?.querySelector('app-toolbar');
     const title = toolbar?.querySelector('h1')?.textContent.trim();
     const key = location.pathname + title;
@@ -428,7 +449,7 @@
       const host = document.createElement('div');
       host.id = 'connect-marks-import';
       toolbar.after(host);
-      active = {page,toolbar,host,key,...mount(host,page)};
+      active = {page,toolbar,host,key,...mount(host,page,grades)};
     }
     // Angular can assign input.value after inserting the element without a DOM mutation.
     const student = page.querySelector('input[id*="_studentName_"]');
@@ -440,7 +461,7 @@
   function routeChanged() {
     lastPath = location.pathname;
     observer.disconnect();
-    if (finalRoute.test(location.pathname)) {
+    if (entryRoute.test(location.pathname)) {
       observer.observe(document.documentElement, {
         subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['id']
       });
