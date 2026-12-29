@@ -25,6 +25,17 @@ for(const [raw,expected] of [['1.005','1.01'],['85.7566666667','85.76'],['85.754
 assert.equal(rounded('100.001').reason,'Above maximum');
 assert.equal(rounded('85.755','85.76').reason,'Unchanged');
 console.log('Mapping and rounding tests passed');
+for (const grades of [false,true]) {
+ const student={id:'99000001',status:'Present',canComment:true};
+ const check=flag=>plan([{n:1,data:new Map([[1,student.id],[2,grades?'P':'85'],[3,flag]])}],
+   [student],1,2,1,100,true,3,grades)[0];
+ for (const flag of ['A','a','Abs.','ABS.','abs.','abs','Abs','ABS','AB','ab','Ab','AB.','ab.','Ab.',' aBs. ','Absent']) {
+   const item=check(flag);
+   assert.deepEqual([item.absent,item.reason,item.nextComment],[true,'','Absent from final exam'],flag);
+ }
+ for (const flag of ['A+','ABC','ABS..','Not absent','0','']) assert.equal(check(flag).absent,false,flag);
+}
+console.log('Absence abbreviations passed in both modes');
 {
  const sheet = new Excel.Workbook().addWorksheet('Gradesheet');
  const values = ['Pass','FAIL','p','F',' PASS ','Fail','Fail','A','99','P','P','P'];
@@ -74,7 +85,7 @@ if(process.argv[2]) wb.xlsx.load(require('fs').readFileSync(process.argv[2])).th
 });
 const check=(final,extra={})=>plan([{n:3,data:new Map([[1,'12345678'],[2,'0'],[3,final]])}],
  [{id:'12345678',status:'Present',canComment:true,...extra}],1,2,3,100,false,3)[0];
-for(const v of ['','0','Not absent','AB','45']) assert.equal(check(v).absent,false);
+for(const v of ['','0','Not absent','ABC','45']) assert.equal(check(v).absent,false);
 assert.equal(check(' AbSeNt ').nextComment,'Absent from final exam');
 assert.equal(check('Absent',{status:'Absent',locked:true,comment:'Absent from final exam'}).reason,'Already absent');
 assert.equal(check('Absent',{blocked:'On-Hold'}).reason,'On-Hold');

@@ -2,7 +2,7 @@
 
 ## Package and listing
 
-- Upload Connect-Marks-Entry.zip.
+- Upload Connect-Marks-Entry-2.0.2.zip.
 - Copy the title and descriptions from STORE-LISTING.md.
 - Add at least one actual fictional-data screenshot from store-assets/screenshots.
 - Add a monitored publisher support email.

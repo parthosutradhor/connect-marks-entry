@@ -64,6 +64,7 @@ const update=async()=>{
   observer();
   const first=document.getElementById();
   assert.match(first.root.innerHTML,/Total marks column/);
+  assert.match(first.root.innerHTML,/id="replace" checked/);
   assert.equal(first.root.querySelector('#file').disabled,true);
   student.value='99000001-Demo';
   observer();
@@ -80,6 +81,7 @@ const update=async()=>{
   location.pathname=path+'non-numeric/3/2';
   await update();
   assert.match(document.getElementById().root.innerHTML,/Grade column/);
+  assert.match(document.getElementById().root.innerHTML,/id="replace" checked/);
   assert.equal(live.size,1);
   console.log('First navigation, delayed form, remount, route switch and duplicate checks passed');
 })().catch(error=>{console.error(error);process.exitCode=1});

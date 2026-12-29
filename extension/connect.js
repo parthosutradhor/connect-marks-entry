@@ -46,7 +46,7 @@
       section{background:white;color:#21425b;font:14px/1.45 Roboto,Arial,sans-serif;border-radius:10px;
         padding:16px 20px;box-shadow:0 2px 12px #17304a06}
       .credit{text-align:right;font-size:13px;color:#52657a;margin:-8px 0 22px}
-      .credit strong{color:#125e50;font-weight:600}
+      .credit strong{color:#125e50;font-weight:700}
       .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:19px 16px}
       .box{grid-column:span 2;position:relative;min-width:0}
       .wide{grid-column:span 3}
@@ -76,7 +76,7 @@
       header,.foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
       header{padding-bottom:11px;margin-bottom:19px;border-bottom:1px solid #e6edf1}
       h2{font-size:20px;letter-spacing:-.5px;margin:0;line-height:1.3;color:#132f46}
-      .credit{margin:0 0 0 auto;font-size:12px}
+      .credit{margin:0 0 0 auto;font-size:14px}
       .icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#dff6ef;color:#087461}
       select,input[type=number],.pick{border-color:#bfced8;border-radius:10px;font-size:14px;height:44px}
       .pick{border:1.5px dashed #419d8c;background:#f2fcf9}
@@ -91,24 +91,45 @@
       button.secondary:hover{background:#d7f1ea}
       output{font-size:13px}
       section>details{margin-top:9px;padding:9px 12px;border-radius:10px;background:#f2f7fa}
-      dialog{padding:0;border:0;border-radius:20px;width:min(650px,94vw);max-height:90vh;color:inherit;box-shadow:0 24px 90px #071f3850}
+      dialog{padding:0;border:0;border-radius:20px;width:min(650px,94vw);max-height:calc(100dvh - 28px);color:inherit;box-shadow:0 24px 90px #071f3850;overflow:hidden}
+      dialog[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
       dialog::backdrop{background:#102c4366;backdrop-filter:blur(3px)}
-      dialog header{background:#113e43;color:white;padding:24px 26px;margin:0;border:0}
-      dialog h2{color:white;font-size:22px}
+      dialog header{background:#113e43;color:white;padding:14px 20px;margin:0;border:0}
+      dialog h2{color:white;font-size:20px}
       dialog small{display:block;color:#bce7de;margin-top:4px;font-size:13px;overflow-wrap:anywhere}
-      .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:22px 24px 18px}
-      .stats div{border-radius:12px;background:#eaf8f3;color:#116753;padding:14px;font-size:13px;font-weight:600}
+      .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:13px 18px}
+      .stats div{border-radius:12px;background:#eaf8f3;color:#116753;padding:9px 12px;font-size:13px;font-weight:600}
       .stats div:nth-child(2){background:#eef4ff;color:#325998}
       .stats div:last-child{background:#fff5e4;color:#905214}
-      .stats strong{font-size:27px;display:block;line-height:1.25}
-      #groups{padding:0 24px 16px}
-      #groups details{border:1px solid #dce6ec;border-radius:10px;margin:0 0 9px;overflow:hidden}
-      #groups summary{padding:13px 15px;color:#23425a}
+      .stats strong{font-size:24px;display:block;line-height:1.2}
+      #groups{padding:0 18px 12px;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;grid-auto-rows:max-content}
+      #groups details{border:1px solid #dce6ec;border-radius:10px;margin:0;overflow:hidden}
+      #groups summary{padding:8px 12px;color:#23425a}
       #groups summary span{float:right;background:#edf3f7;padding:0 9px;border-radius:12px}
       #groups p{margin:0 15px 12px;color:#567085}
-      #groups .scroll{margin:0;max-height:195px;font-size:13px}
-      .foot{background:#f6f9fb;padding:16px 24px;justify-content:space-between;color:#465f71;font-size:13px}
+      #groups .scroll{margin:0;max-height:none;font-size:13px}
+      .foot{background:#f6f9fb;padding:9px 18px;justify-content:space-between;color:#465f71;font-size:13px;flex-wrap:nowrap}
+      .foot button{padding:8px 18px}
+      @media(min-height:620px) and (min-width:540px){
+        dialog header{padding:24px 26px}
+        dialog h2{font-size:22px}
+        .stats{padding:22px 24px 18px}
+        .stats div{padding:14px}
+        .stats strong{font-size:27px;line-height:1.25}
+        #groups{padding:0 24px 25px;gap:9px}
+        #groups summary{padding:13px 15px}
+        .foot{padding:16px 24px}
+        .foot button{padding:12px 23px}
+      }
       @media(max-width:520px){.stats{padding:14px;gap:5px}.stats div{padding:9px;font-size:12px}.credit{margin:0}}
+      @media(max-height:460px){
+        dialog header{padding:8px 16px}
+        .stats{padding:8px 16px}
+        .stats div{padding:5px 8px}
+        #groups{gap:4px;padding-bottom:6px}
+        #groups summary{padding:5px 12px}
+        .foot{padding:6px 16px}
+      }
       @media(max-width:850px){.box{grid-column:span 3}section{padding:15px}.grid{gap:18px 12px}}
       @media(max-width:580px){.box{grid-column:span 6}}
     </style>
@@ -126,7 +147,7 @@
         <label class="box drop"><span>Final exam / status</span><select id="final" disabled><option>Select column</option></select></label>
         <label class="box drop"><span>${grades ? 'Grade' : 'Total marks'} column *</span><select id="marks" disabled><option>Select column</option></select></label>
       </div>
-      <div class="actions"><label><input type="checkbox" id="replace"> Replace existing ${unit}s</label>
+      <div class="actions"><label><input type="checkbox" id="replace" checked> Replace existing ${unit}s</label>
         <button type="button" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg>${action}</button>
         <button type="button" class="secondary" id="report" hidden>View summary</button>
       </div>
@@ -165,7 +186,6 @@
       ids.disabled = marks.disabled = finalExam.disabled = start.disabled = false;
       start.value = data.start;
       ids.value = marks.value = finalExam.value = '';
-      replace.checked = false;
       columns();
       ids.value = data.id || '';
       finalExam.value = data.final || '';
@@ -179,7 +199,6 @@
       for (const ctrl of [sheet,start,ids,marks,finalExam]) ctrl.disabled = true;
       start.value = '';
       for (const ctrl of [ids,marks,finalExam]) ctrl.replaceChildren(new Option('Select column',''));
-      replace.checked = false;
       $('b').textContent = f?.name || 'Choose Excel, CSV, TSV or ODS';
       preview();
       if (!f) return;
@@ -245,6 +264,49 @@
       for (const name of ['input','change','blur']) field.dispatchEvent(new Event(name,{bubbles:name!=='blur'}));
     }
     const pause = ms => new Promise(resolve=>setTimeout(resolve,ms));
+    const animations = new Set();
+    const fills = new Set();
+    let fillSheet;
+    const marker = 'data-connect-marks-entry-filled';
+    const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function follow(field, first) {
+      const bounds = field.getBoundingClientRect();
+      if (first || bounds.bottom > innerHeight * .72 || bounds.top < innerHeight * .18) {
+        field.scrollIntoView({block:'center',inline:'nearest',behavior:first || reducedMotion() ? 'instant' : 'smooth'});
+      }
+    }
+    function animateField(target, frames, duration, easing) {
+      const animation = target.animate(frames,{duration,easing});
+      animations.add(animation);
+      animation.onfinish = animation.oncancel = () => animations.delete(animation);
+    }
+    function highlight(field) {
+      const target = field.closest('.mat-mdc-text-field-wrapper, .mat-form-field-flex') || field;
+      if (!host.isConnected || !page.contains(target) || fills.has(target)) return;
+      // Leave Connect's inline styles, validation and warning colors in control.
+      if (!fillSheet) {
+        fillSheet = new CSSStyleSheet();
+        const warning = ':is([aria-invalid="true"],:invalid,.ng-invalid,.mat-form-field-invalid,.mdc-text-field--invalid,.mat-mdc-select-invalid,.barred,.danger,.bg-red)';
+        fillSheet.replaceSync(`
+          :where(app-final,app-non-numeric) [${marker}]:where(
+            :not(${warning}):not(:has(${warning})):not(mat-form-field${warning} *):not(formly-group:is(.barred,.danger,.bg-red) *)
+          ) { background-color:#fff4c2; }
+        `);
+        document.adoptedStyleSheets.push(fillSheet);
+      }
+      target.setAttribute(marker,'');
+      fills.add(target);
+    }
+    function revealRemark(field, prefix) {
+      if (reducedMotion()) return;
+      const style = getComputedStyle(field);
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = style.fontSize+' '+style.fontFamily;
+      const start = Math.max(0,ctx.measureText(prefix).width + parseFloat(style.paddingLeft) - field.scrollLeft);
+      const end = Math.min(field.clientWidth,ctx.measureText(field.value).width + parseFloat(style.paddingLeft) + 3);
+      animateField(field,[start,end].map(x=>({clipPath:'inset(0 calc(100% - '+x+'px) 0 0)'})),
+        520,'steps('+Math.max(1,field.value.length-prefix.length)+',end)');
+    }
     async function waitFor(check) {
       for (let i=0;i<50 && host.isConnected;i++) {
         const result = check();
@@ -259,11 +321,17 @@
       item.row.querySelector('input[id*="_studentName_"]')?.value.trim().split(/\s*-/)[0] === item.id;
     async function chooseOption(item, select, value) {
       select.click();
-      const option = await waitFor(()=>{
+      const findOption = ()=>{
         const panel = document.getElementById(select.getAttribute('aria-controls'));
         return panel && all(panel,'mat-option').find(o=>o.textContent.trim() === value &&
           o.getAttribute('aria-disabled') !== 'true');
-      });
+      };
+      const option = await waitFor(findOption);
+      if (item.absent) {
+        await pause(350);
+        if (findOption() !== option || remarkFor(item.row)?.value.trim() !== item.comment)
+          throw Error('Status or remarks changed');
+      }
       if (!sameStudent(item) || !select.isConnected || statusFor(item.row) !== item.status ||
           currentValue(item.field, grades) !== item.old) throw Error('Roster changed');
       option.click();
@@ -274,13 +342,22 @@
     async function setAbsent(item) {
       const {row, select, nextComment} = item;
       if (remarkFor(row)?.value.trim() !== item.comment) throw Error('Remarks changed');
+      follow(select,true);
       if (item.status !== absenceStatus) await chooseOption(item, select, absenceStatus);
       await waitFor(()=>absenceConfirmed(row));
+      if (item.status !== absenceStatus) highlight(select);
+      await pause(350);
+      if (!absenceConfirmed(row)) throw Error('Status changed');
       const remark = remarkFor(row);
       if (!sameStudent(item) || !remark || remark.disabled || remark.readOnly ||
           (remark.value.trim() && remark.value.trim() !== item.comment && remark.value.trim() !== nextComment))
         throw Error('Review remarks');
-      if (remark.value.trim() !== nextComment) write(remark,nextComment);
+      if (remark.value.trim() !== nextComment) {
+        write(remark,nextComment);
+        highlight(remark);
+        revealRemark(remark,item.comment);
+        await pause(520);
+      }
       await waitFor(()=>remarkFor(row)?.value.trim() === nextComment);
     }
     function verifiedRow(item) {
@@ -298,13 +375,15 @@
       const names = data.rows.filter(r=>r.n < +start.value).slice(-6);
       const candidates = data.cols.filter(c=>names.some(r=>/^(student[ _]+name|name|full name|name of student)$/i.test(r.data.get(c))));
       const byRow = new Map(data.rows.map(r=>[r.n,r.data.get(candidates[0])]));
-      const excel = [], connect = [], review = [], unchanged = [];
+      const excel = [], connect = [], review = [], absent = [];
       const done = new Set(checked);
       for (const item of results) {
-        if (done.has(item)) continue;
+        if (done.has(item) || ['Unchanged','Already absent'].includes(item.reason)) {
+          if (item.absent) absent.push(item);
+          continue;
+        }
         if (item.reason === 'No Connect match') excel.push(item);
         else if (item.id && !item.n) connect.push(item);
-        else if (['Unchanged','Already absent'].includes(item.reason)) unchanged.push(item);
         else review.push(item);
       }
       const absences = checked.filter(r=>r.absent).length;
@@ -323,7 +402,7 @@
         add(tile,'strong',count);
         tile.append(label);
       }
-      for (const [label,list] of [['In sheet only',excel],['In Connect only',connect],['Needs review',review],['Already up to date',unchanged]]) {
+      for (const [label,list] of [['Not found in Sheet',connect],['Not found in Connect',excel],['Absent from Final Exam',absent],['Need to Review',review]]) {
         const group = add($('#groups'),'details','');
         add(add(group,'summary',label),'span',list.length);
         if (!list.length) {add(group,'p','No students in this group.');continue;}
@@ -331,12 +410,12 @@
         wrap.className = 'scroll';
         const table = add(wrap,'table','');
         const head = table.createTHead().insertRow();
-        for (const title of ['Student ID','Name',list===review?'Reason':'Sheet row']) add(head,'th',title);
+        for (const title of ['Student ID','Name',...(list===connect?[]:[list===review?'Reason':'Sheet row'])]) add(head,'th',title);
         const body = table.createTBody();
         for (const item of list) {
           const row = body.insertRow();
           const name = item.name || (candidates.length===1 && byRow.get(item.n));
-          for (const v of [item.id,name,list===review?(item.reason || 'Update unverified'):item.n])
+          for (const v of [item.id,name,...(list===connect?[]:[list===review?(item.reason || 'Update unverified'):item.n])])
             row.insertCell().textContent = v || '—';
         }
       }
@@ -355,6 +434,8 @@
       const controls = all(root,'input,select');
       controls.forEach(c=>c.disabled=true);
       const original = snapshot;
+      const path = location.pathname;
+      const current = () => host.isConnected && location.pathname === path;
       let count=0;
       try {
         const maximum = grades ? null : total();
@@ -368,27 +449,35 @@
             say('Could not verify Total marks. Set it to 100 and try again. No student marks were entered.');
             return;
           }
+          highlight(total());
         }
         for (const item of ready) {
+          if (!current()) return;
           const {field,score,old,select,status} = item;
           if (!sameStudent(item) || !field.isConnected || currentValue(field, grades) !== old ||
               select.textContent.trim() !== status) break;
+          const started = performance.now();
           if (item.absent) {
             await setAbsent(item);
-            count++;
-            continue;
-          }
-          if (field.disabled || field.readOnly) break;
-          if (grades) {
+          } else if (field.disabled || field.readOnly || field.getAttribute('aria-disabled') === 'true') {
+            break;
+          } else if (grades) {
             await chooseOption(item,field,score);
-            count++;
-            continue;
+          } else {
+            write(field,score);
+            if (!field.value || Number(field.value)!==Number(score)) { write(field,old); break; }
           }
-          write(field,score);
-          if (!field.value || Number(field.value)!==Number(score)) { write(field,old); break; }
           count++;
+          if (!current()) return;
+          say('Updating '+unit+'s… '+count+' of '+ready.length);
+          if (!item.absent) {
+            follow(field,count===1);
+            highlight(field);
+          }
+          await pause(Math.max(0,100-(performance.now()-started)));
         }
-        await new Promise(resolve=>setTimeout(resolve,250));
+        await pause(count ? 1000 : 250);
+        if (!current()) return;
         const checked = ready.slice(0,count).filter(verifiedRow);
         const absentCount = checked.filter(r=>r.absent).length;
         preview();
@@ -396,6 +485,7 @@
           (checked.length!==ready.length?'Check rejected or unfilled rows. ':'')+'Save manually in Connect.');
         report(original,checked,checked.length !== ready.length);
       } catch {
+        if (!current()) return;
         preview();
         if (host.isConnected) report(original,ready.slice(0,count).filter(verifiedRow),true);
         say('Stopped at ID '+ready[count]?.id+'. Check status, remarks and '+unit+'s before retrying. Nothing was submitted.');
@@ -416,6 +506,12 @@
       },
       cleanup() {
         version++;
+        for (const animation of animations) animation.cancel();
+        animations.clear();
+        for (const target of fills) target.removeAttribute(marker);
+        const index = fillSheet ? document.adoptedStyleSheets.indexOf(fillSheet) : -1;
+        if (index >= 0) document.adoptedStyleSheets.splice(index,1);
+        fills.clear();
         page.removeEventListener('change',refresh);
       }
     };
@@ -450,7 +546,7 @@
     if (!active) {
       // A previous extension version can leave its DOM behind after an update.
       const stale = document.getElementById('connect-marks-import');
-      if (stale?.dataset.owner && stale.dataset.owner !== extensionId) return;
+      if (stale && (!extensionId || stale.dataset.owner !== extensionId)) return;
       stale?.remove();
       const host = document.createElement('div');
       host.id = 'connect-marks-import';

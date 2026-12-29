@@ -91,7 +91,7 @@ const MarksMapping = (() => {
     const result = students.map(student => {
       const {id, old, blocked, limit} = student;
       const {n,score:raw,final,scoreIssue,finalIssue} = source.get(id) || {};
-      const absent = /^absent$/i.test(final?.trim());
+      const absent = /^(?:a|absent|abs?\.?)$/i.test(final?.trim());
       const numeric = /^(?:\d+\.?\d*|\.\d+)$/.test(raw);
       const rounded = !absent && numeric && Number(raw) <= max ? marks.format(raw) : raw;
       // Connect allows five characters. Use one decimal for a full 100.

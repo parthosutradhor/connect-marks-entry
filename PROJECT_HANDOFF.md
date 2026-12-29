@@ -16,9 +16,13 @@ Partho Sutra Dhor developed this Chrome Manifest V3 extension for BRAC Universit
 - extension/formats.js handles Excel, ODS and delimited files using bundled ExcelJS and SheetJS. extension/mapping.js finds headers and student rows, picks Gradesheet then Grade then Final by sheet name, and plans updates by exact ID. Formula cells use saved results. Do not evaluate uploaded formulas. Preserve manual column overrides and the first matching Total column.
 - Numeric mode imports Total, sets the form maximum to 100, rounds to two decimals and supports 100.0. Explicit Absent in the final exam column sets Absent and appends “Absent from final exam” without entering a score.
 - Non-numeric mode detects Grade or Grades. Pass/P and Fail/F map to P and F regardless of case. An explicit final absence takes priority, sets Pending and appends the same remark. Grade and Status are separate dropdowns. Never infer absence from a blank or zero.
-- Both modes protect existing entries by default. Preview before updating. Report unmatched IDs on both sides, unchanged entries and issues. Users save manually in Connect.
+- Both modes start with replacement checked. Unchecking protects existing entries and persists across file and sheet changes in the same form. Preview before updating. Report unmatched IDs on both sides, unchanged entries and issues. Users save manually in Connect.
 
 ## Testing and distribution
+
+The local 2.0.2 summary restores the earlier v2 layout with four full-width expandable rows at all sizes. Short screens use tighter spacing. The header and Done button stay in view while long details scroll inside the report. The entry animation still follows the roster.
+
+Version 2.0.2 adds sequential imports targeting 100 ms per eligible student, auto-scroll, field-only #FFF4C2 background highlights. The summary follows a one-second pause. Local Chrome tests with 25 fictional rows per mode measured 105 ms average intervals, scrolling, animations and the expected 24 entries plus one absence or pending status. Live portal testing and installation remain unverified. Use the versioned 2.0.2 ZIP for this build.
 
 Version 2.0.1 adds extension/background.js to recover missing scripts in open Connect forms on install, startup and tab navigation. It uses scripting with Connect-only host access and document targeting (Chrome 106+). Run node navigation.test.cjs for simulated worker recovery. Local Chrome navigation from a dummy list to final, non-numeric and final passed without reloading. Live installation and worker recovery still need confirmation in Chrome. The older v2 backup predates this change.
 
@@ -35,3 +39,31 @@ The generated XLSX examples reopened in the authoring tool but the bundled Excel
 The tutorial-build folder contains voice.py (English Ava neural narration), film.py (Pillow and FFmpeg animation) and practice.mjs (Artifact Tool workbook generator). Run from that folder on Windows. The snapshot includes generated voice clips. Dependencies, runtime junctions and private video references are excluded. The film script expects Segoe UI fonts and the FFmpeg executable under lib/imageio_ffmpeg/binaries. Local production used Python 3.15, Pillow 13.0.0, imageio-ffmpeg 0.8.2 and edge-tts 7.4.2.
 
 Keep this document updated. Store the backup privately outside this computer and refresh it after releases. Never upload an entire private chat export just to explain the project.
+
+Local 2.0.2 ZIP rebuilt and verified. Absences pause on the dropdown and selected status before revealing the remark in steps from one complete write. Reduced motion skips the reveal. Syntax, test.cjs and navigation.test.cjs passed. Headless Chrome with 25 fictional students per mode confirmed yellow field backgrounds, the reveal with motion enabled and correct summaries. Live Connect and unpacked reload remain unverified. No push or publication.
+
+Local 2.0.2 credit increased from 12px to 14px with the developer name at weight 700. Syntax and both test suites passed. ZIP rebuilt and checked. Chrome appearance and reload unverified.
+
+Local 2.0.2 accepts A, Abs and AB (optional period on Abs and AB), any case, alongside Absent in the selected final column. Syntax, both test suites and abbreviation checks passed. ZIP verified. Live Connect and Chrome reload unverified.
+
+Local 2.0.2 keeps changed field backgrounds yellow until form teardown, including Total when updated. No persistent storage. Syntax and both suites passed. Headless Chrome counted 27 numeric and 26 non-numeric filled backgrounds three seconds after summary dismissal with 25 fictional students per mode. ZIP verified. Live Chrome extension reload and portal save untested.
+
+Local 2.0.2 now marks changed fields with a scoped stylesheet without inline overrides. Invalid fields yield to Connect. Unowned uploader IDs are left alone. Syntax, both suites and ZIP checks passed. Headless dummy tests in both modes confirmed 26 marked fields, invalid state suppressing yellow, inline red preserved and no markers or added stylesheets after navigation. Live portal save and installed extension unverified.
+
+Local 2.0.2 summary lists Not found in Sheet, Not found in Connect, Absent from Final Exam and Need to Review. Includes already recorded matching absences, with failed changes under review. Syntax, both suites and ZIP checks passed. Headless Chrome verified one distinct fictional ID in each group in both modes. Live portal and installed extension reload unverified.
+
+Local 2.0.2 removes the inner summary table height cap. Long lists scroll in the shared report area. Syntax, both suites and ZIP checks passed. Headless Chrome in both modes showed three fictional absence rows with no inner overflow and Done visible at 582px viewport height. Installed extension reload unverified.
+
+Local Connect-Quick-Guide.mp4 and .srt are a 79-second 1080p tutorial assembled from selected source windows with fictional records and new Ava narration. Checked exported frames and audio/subtitle streams. Temporary raw captures removed. Keep video production files local. No release or Git push.
+Local Connect-Walkthrough.mp4 and .srt (155.4s) use original moving windows and replacement fictional spreadsheet and scrolling form records. Checked sample frames, QR placement, full decode, audio levels and English subtitle stream. Private reference footage remains outside Git. No publication.
+Local Connect-Original.mp4 and matching .srt are the latest tutorial (150.6 seconds). Original moving footage retimed with field-level fictional data replacements, source-timed outlines and narration. Verified full decode of 1506 frames and sampled entry, dropdown, remark and closing frames. Temporary private frame sheets and tracking logs removed. Recreate local features.txt with detect.py before rebuilding. Keep production assets private. No push.
+Latest local Connect-Original tutorial supersedes earlier grading examples. Non-credit PASS at 70 or above and FAIL below 70, no negative marks. Verified full row 11 highlight, 70 PASS and 69 FAIL frames, captions and full 1506-frame decode. Extension logic unchanged. No push.
+Local Connect-Original narration and captions now point to the Grade column K without stating a cutoff. Sample grades unchanged. Rebuilt 150.6s video locally.
+Local 150.6-second Connect-Original walkthrough now calls out B Student ID, H Final exam, K Grade with separate timed narration, captions and outlines. Checked exported frames at 112.8, 114.4 and 116.1 seconds. No push.
+Latest local tutorial Connect-Synced.mp4 and .srt (158.7 seconds) uses slower Ava speech and word timings for control highlights, captions and source playback. Explains variable headers and dropdown correction. Decoded all 1587 frames and checked sample frames for column mapping and both absence flows. No publication. Regenerate features.txt with detect.py if rebuilding.
+Local Connect-Guide-HD.mp4 and .srt are the latest export (166s). Installation slide runs 4.8–17.4s with a reading pause. Includes 11 chapters, timed transitions and sharper encoding. Verified 1660 decoded frames, English subtitle stream, chapter metadata and sampled link frame. No publication or physical phone scan.
+Local Connect-Guide-Final.mp4 and .srt reorder the free extension sentence before the pause prompt and shorten the installation slide to 10.5 seconds. 163.9 seconds total. Checked caption order and audio pause. No publication.
+Local Connect-Guide-Final.mp4 and .srt updated to 160.1s. Raw Total narration and captions replace first total. Removed existing marks instruction and checkbox outline from video only. Extension unchanged. Verified captions and sampled update sequence. No push.
+Local Connect-Guide-YouTube.mp4 and .srt use 1920x1080 square pixels with the recorded 36px black bars replaced by background fills. Preserved chapter timing, audio and subtitles. No upload.
+
+Local cleanup removed generated review images, temporary WAV mixes and the byte-identical unversioned v2.0.1 ZIP. Checklist now references the verified 2.0.2 package. Versioned releases, tutorial exports and build inputs retained. No push.
